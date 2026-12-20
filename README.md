@@ -2,7 +2,7 @@
 
 Веб-орієнтована автоматизована система управління транспортними перевезеннями.
 Курсова робота з дисципліни «Веб-технології та веб-дизайн», НУ «Львівська політехніка», кафедра АСУ.
-Виконав: Красівський Ярослав Володимирович, група ОІ-33.
+Виконав: Красівський Ярослав Володимирович, група ОІ-33. Керівник: Ковалів Т. А.
 
 Система автоматизує роботу диспетчера експедит-перевезень фургонами класу Sprinter: облік вантажів
 від брокерів, розрахунок маржі рейсу, підбір водія за вагою, габаритами, відстанню та прибутковістю,
@@ -12,35 +12,33 @@
 
 | Шар | Технологія |
 |---|---|
-| Сервер | Python 3.11+, FastAPI, SQLAlchemy 2, Pydantic 2 |
-| База даних | MySQL 8 (для тестів — SQLite) |
-| Клієнт | HTML5, CSS3, JavaScript (ES2020), без фреймворків |
-| Тести | pytest, FastAPI TestClient |
+| Клієнт | React 19, React Router 7, Vite 8, CSS Grid/Flexbox |
+| Сервер | Node.js 22, Express 5, Knex, zod, JWT |
+| База даних | MySQL 8 (для тестів і демо — SQLite) |
+| Тести | node:test, supertest |
+| Автоматизація | npm-скрипти, GitHub Actions (тести на SQLite і MySQL), Dockerfile |
 
 ## Запуск
 
 ```bash
-# 1. Залежності
-python -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
+git clone https://github.com/yaroslavkrasivskiy-commits/sprinterflow.git
+cd sprinterflow
+npm install
 
-# 2. База даних MySQL (через Docker або власний сервер)
+# База даних MySQL (через Docker або власний сервер)
 docker compose up -d
-cp .env.example .env               # за потреби змініть DATABASE_URL
-export $(grep -v '^#' .env | xargs)   # Windows PowerShell: задайте змінні вручну
+cp .env.example .env
 
-# 3. Таблиці і демо-дані
-python -m app.seed --reset
-
-# 4. Сервер
-uvicorn app.main:app --reload
+npm run seed -- --reset   # таблиці й демо-дані
+npm run dev               # сервер на :3001 + клієнт на :5173
 ```
 
-Відкрийте http://localhost:8000. Документація API (Swagger): http://localhost:8000/docs.
+Відкрийте http://localhost:5173.
 
-Без MySQL система запускається на SQLite: досить пропустити крок 2, тоді файл `sprinterflow.db`
-створиться автоматично.
+Без MySQL: у `.env` поставте `DB_CLIENT=better-sqlite3` (або не створюйте `.env` зовсім),
+тоді база буде у файлі `sprinterflow.db`.
+
+Робоча збірка: `npm run build && npm start`, сайт на http://localhost:3001.
 
 ## Демо-облікові записи
 
@@ -53,28 +51,33 @@ uvicorn app.main:app --reload
 ## Тести
 
 ```bash
-python -m pytest -v
+npm test
 ```
 
 ## Структура проєкту
 
 ```
-app/
-  main.py            точка входу FastAPI
-  config.py          параметри (мін. маржа, швидкість, макс. порожній пробіг)
-  database.py        підключення до БД
-  models.py          ORM-моделі (9 таблиць)
-  schemas.py         перевірка вхідних даних (Pydantic)
-  security.py        хешування паролів, токени, ролі
-  seed.py            демо-дані
-  routers/           REST API: auth, directory, loads, trips, reports
+server/src/
+  index.js           точка входу
+  app.js             Express: маршрути, статика, обробка помилок
+  config.js          параметри (мін. маржа, швидкість, макс. порожній пробіг)
+  db.js, schema.js   підключення і схема БД (9 таблиць)
+  schemas.js         перевірка вхідних даних (zod)
+  security.js        хешування паролів (PBKDF2), JWT, ролі
+  repo.js            читання записів зі зв'язаними даними
+  seed.js            демо-дані
+  routes/            REST API: auth, directory, loads, trips, reports
   services/
-    geo.py           відстань за формулою гаверсинусів
-    pricing.py       розрахунок маржі рейсу
-    matching.py      алгоритм підбору водія
-    trip_status.py   скінченний автомат статусів рейсу
-    reports.py       звіти і експорт CSV
-static/              веб-інтерфейс (index.html, css, js)
+    geo.js           відстань за формулою гаверсинусів
+    pricing.js       розрахунок маржі рейсу
+    matching.js      алгоритм підбору водія
+    tripStatus.js    скінченний автомат статусів рейсу
+    reports.js       звіти і експорт CSV
+client/src/
+  App.jsx            маршрути React Router
+  components/        DataTable, StatusBadge, KpiCard, Panel, FormModal, Layout…
+  pages/             Dashboard, Loads, LoadDetail, Trips, TripDetail, Drivers…
+server/test/         модульні та інтеграційні тести
 sql/schema.sql       DDL для MySQL
-tests/               модульні та інтеграційні тести
+.github/workflows/   CI: збирання і тести на кожен push
 ```
