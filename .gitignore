@@ -1,9 +1,6 @@
-__pycache__/
-*.pyc
+node_modules/
+client/dist/
 .env
-.venv/
-venv/
 *.db
 uploads/*
 !uploads/.gitkeep
-.pytest_cache/
