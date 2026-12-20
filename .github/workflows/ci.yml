@@ -1,0 +1,75 @@
+# Автоматичне збирання і тестування при кожному push і pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        db: [sqlite, mysql]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sprinterflow
+          MYSQL_USER: sprinter
+          MYSQL_PASSWORD: sprinter
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CLIENT: ${{ matrix.db == 'mysql' && 'mysql2' || 'better-sqlite3' }}
+      DATABASE_URL: mysql://sprinter:sprinter@127.0.0.1:3306/sprinterflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test# Автоматичне збирання і тестування при кожному push і pull request.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        db: [sqlite, mysql]
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: sprinterflow
+          MYSQL_USER: sprinter
+          MYSQL_PASSWORD: sprinter
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_CLIENT: ${{ matrix.db == 'mysql' && 'mysql2' || 'better-sqlite3' }}
+      DATABASE_URL: mysql://sprinter:sprinter@127.0.0.1:3306/sprinterflow
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
