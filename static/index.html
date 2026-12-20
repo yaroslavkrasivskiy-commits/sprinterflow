@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SprinterFlow — управління перевезеннями</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+  <!-- Екран входу -->
+  <section id="login-screen" class="login hidden">
+    <form id="login-form" class="login__card">
+      <div class="brand brand--big"><span class="brand__mark">SF</span> SprinterFlow</div>
+      <p class="muted">Система управління вантажними перевезеннями</p>
+      <label>Email<input name="email" type="email" required autocomplete="username"></label>
+      <label>Пароль<input name="password" type="password" required autocomplete="current-password"></label>
+      <p id="login-error" class="error hidden"></p>
+      <button class="btn btn--primary btn--wide" type="submit">Увійти</button>
+    </form>
+  </section>
+
+  <!-- Основний інтерфейс -->
+  <div id="app" class="layout hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand__mark">SF</span> SprinterFlow</div>
+      <nav id="nav" class="nav"></nav>
+      <div class="sidebar__user">
+        <div id="user-name" class="sidebar__name"></div>
+        <div id="user-role" class="muted small"></div>
+        <button id="logout" class="btn btn--ghost btn--small">Вийти</button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><h1 id="page-title"></h1><div id="page-actions"></div></header>
+      <div id="view" class="view"></div>
+    </main>
+  </div>
+
+  <!-- Модальне вікно -->
+  <div id="modal" class="modal hidden">
+    <div class="modal__box">
+      <header class="modal__head"><h2 id="modal-title"></h2><button class="modal__close" data-close>×</button></header>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
